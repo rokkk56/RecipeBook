@@ -1,6 +1,9 @@
 package com.example.backend.backend;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Recept{
@@ -16,6 +19,13 @@ public class Recept{
     private int likes = 0;
     @Enumerated(EnumType.STRING)
     private Kategorija kategorija;
+    @OneToMany(
+            mappedBy = "recept",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @JsonIgnore
+    private List<Komentar> komentarji = new ArrayList<>();
 
     public Recept() {
     }
@@ -92,5 +102,13 @@ public class Recept{
 
     public void setKategorija(Kategorija kategorija) {
         this.kategorija = kategorija;
+    }
+
+    public List<Komentar> getKomentarji() {
+        return komentarji;
+    }
+
+    public void setKomentarji(List<Komentar> komentarji) {
+        this.komentarji = komentarji;
     }
 }
