@@ -2,6 +2,7 @@ import React, {useEffect,useState} from 'react';
 import './App.css';
 import receptService from "./services/receptService"
 import TedenskiJedilnik from "./components/TedenskiJedilnik";
+import Register from "./components/Register";
 
 function App() {
   const [recepti,setRecepti] = useState([]);
@@ -167,16 +168,30 @@ function App() {
 
     <div className="App">
       <header className="App-header">
-        <h1>RecepieBook</h1>
-        <p>Shrani in pripravi svoje najljubše jedi</p>
-        <nav className="zavihki">
-          <button type="button" onClick={() => setStran("recepti")}>Recepti</button>
-          <button type="button" onClick={() => setStran("jedilnik")}>Tedenski jedilnik</button>
-        </nav>
+        <div>
+          <h1>RecepieBook</h1>
+          <p>Shrani in pripravi svoje najljubše jedi</p>
+          <nav className="zavihki">
+            <button type="button" onClick={() => setStran("recepti")}>Recepti</button>
+            <button type="button" onClick={() => setStran("jedilnik")}>Tedenski jedilnik</button>
+          </nav>
+        </div>
+
+        <div className="registracija-gumb">
+          <button 
+            type="button" 
+            onClick={() => setStran("registracija")}
+            className="dodaj-gumb"
+          >
+            Registracija
+          </button>
+        </div>
       </header>
 
       {stran === "jedilnik" ? (
           <TedenskiJedilnik />
+      ) : stran === "registracija" ? (
+          <Register />
       ) : (
 
       <main className='main'>
