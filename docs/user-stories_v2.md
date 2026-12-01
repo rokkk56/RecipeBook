@@ -78,3 +78,82 @@ Kot prijavljen uporabnik RecipeBook želim dodati komentar k posameznemu receptu
 - [TASK-08.2: Implementacija REST API za komentarje](https://github.com/rokkk56/RecipeBook/issues/24)
 - [TASK-08.3: Implementacija prikaza komentarjev v React](https://github.com/rokkk56/RecipeBook/issues/25)
 - [TASK-08.4: Implementacija obrazca za dodajanje komentarjev](https://github.com/rokkk56/RecipeBook/issues/26)
+
+## US-02: Registracija
+
+### Opis uporabniške zgodbe
+Kot nov obiskovalec se želim lahko registrirati v aplikacijo z izbiro uporabniškega imena in gesla, da si ustvarim svoj račun in lahko kasneje dostopam do sistema.
+
+### Odgovorni član skupine
+- Anej FIlip
+
+### Ocenjena zahtevnost naloge
+- 3 story pointi
+
+### Sprejemni kriteriji
+
+* **Uspešen scenarij (Uspešna registracija):**
+  - Uporabnik vnese veljavno uporabniško ime in geslo ter klikne gumb za registracijo.
+  - Sistem shrani novega uporabnika v bazo ter preusmeri uporabnika na prijavno stran obdan z ustreznim obvestilom o uspehu.
+
+* **Scenarij napake (Uporabniško ime že obstaja):**
+  - Uporabnik vnese uporabniško ime, ki je v bazi že zasedeno.
+  - Sistem zavrne registracijo in izpiše ustrezno opozorilo.
+
+* **Scenarij napake (Neveljavni podatki / prazna polja):**
+  - Uporabnik pusti polja prazna ali vnese prekratko geslo.
+  - Sistem prepreči oddajo in opozori na napake v vnosu.
+
+### Podrobnosti implementacije
+- **Backend:** 
+  - Ustvaritev entitete `User` (uporabniško ime, šifrirano geslo) in ustrezne tabele v PostgreSQL bazi.
+  - Implementacija repozitorija (`UserRepository`) za podatkovne operacije.
+  - Varno shranjevanje gesel z uporabo zgoščevanja (npr. `BCryptPasswordEncoder`).
+  - Vzpostavitev REST endpointa `POST /api/auth/register` za sprejem in obdelavo novega uporabnika.
+
+- **Frontend:** 
+  - Izdelava obrazca in komponente za registracijo v Reactu (`Register.js`).
+  - Upravljanje lokalnega stanja vnosa (`useState`) ter validacija podatkov.
+  - Povezava s servisom za pošiljanje HTTP POST zahtevkov na zaledje.
+  - Implementacija obvestil o uspehu/napakah ter samodejna preusmeritev na prijavno stran ob uspehu.
+
+**GitHub Issue:**
+
+- [US-04: Registracija](https://github.com/rokkk56/RecipeBook/issues/12)
+
+## US-03: Prijava/odjava
+
+### Opis uporabniške zgodbe
+Kot registriran uporabnik se želim lahko prijaviti v aplikacijo z ustreznimi podatki in se iz nje varno odjaviti, da lahko nadzorujem svojo sejo in dostopam do personaliziranih funkcij sistema.
+
+### Odgovorni član skupine
+- Anej Filip
+
+### Ocenjena zahtevnost naloge
+- 5 story pointov
+
+### Sprejemni kriteriji
+
+* **Uspešen scenarij (Prijava):**
+  - Uporabnik na prijavni strani vnese veljavno uporabniško ime in geslo ter klikne gumb "Prijava".
+  - Sistem preveri podatke, ustvari sejo, preusmeri uporabnika na domačo stran ter v zgornjem delu vmesnika prikaže pozdrav in gumb "Odjava".
+
+* **Uspešen scenarij (Odjava):**
+  - Prijavljen uporabnik klikne gumb "Odjava".
+  - Sistem uniči sejo, počisti lokalno stanje in preusmeri uporabnika nazaj na prijavno stran.
+
+* **Scenarij napake (Napačni podatki pri prijavi):**
+  - Uporabnik vnese napačno geslo ali neobstoječe uporabniško ime in klikne "Prijava".
+  - Sistem zavrne prijavo ter v vmesniku izpiše jasno opozorilo (npr. *"Napačno uporabniško ime ali geslo"*), uporabnik pa ostane na prijavni strani.
+
+* **Scenarij napake (Prazna polja):**
+  - Uporabnik poskuša oddati prazno prijavno formo.
+  - Sistem prepreči oddajo in opozori na obvezna polja.
+
+### Podrobnosti implementacije
+- **Backend:** Implementacija REST endpointov za prijavo in odjavo z ustreznim upravljanjem sej ter povezavo s tabelo uporabnikov v PostgreSQL bazi.
+- **Frontend:** Izdelava komponente za prijavo, upravljanje stanja prijavljenega uporabnika (`useState` / Context) ter zaščita poti za neregistrirane uporabnike.
+
+**GitHub Issue:**
+
+- [US-5: Prijava in odjava](https://github.com/rokkk56/RecipeBook/issues/13)
