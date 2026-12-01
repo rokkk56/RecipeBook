@@ -1,6 +1,9 @@
 package com.example.backend.backend;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Recept{
@@ -15,6 +18,11 @@ public class Recept{
     private Integer casPriprave;
     @Enumerated(EnumType.STRING)
     private Kategorija kategorija;
+
+// Ocene recepta, ob izbrisz recepta se izbriše tudi ocena
+    @OneToMany(mappedBy = "recept", cascade = CascadeType.REMOVE, fetch = FetchType.EAGER)
+    @JsonIgnore
+    private List<Ocena> ocene = new ArrayList<>();
 
     public Recept() {
     }
