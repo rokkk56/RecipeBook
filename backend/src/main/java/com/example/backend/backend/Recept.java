@@ -91,4 +91,26 @@ public class Recept{
     public void setKategorija(Kategorija kategorija) {
         this.kategorija = kategorija;
     }
+    public List<Ocena> getOcene() {
+        return ocene;
+    }
+    public void setOcene(List<Ocena> ocene) {
+        this.ocene = ocene;
+    }
+
+    // Povprečna ocena, zaokrožena na eno decimalko (0.0, če recept še nima ocen).
+    // Zaradi imena "get..." se v JSON-u recepta izpiše kot "povprecnaOcena".
+    public double getPovprecnaOcena() {
+        double povprecje = ocene.stream()
+                .mapToInt(Ocena::getVrednost)
+                .average()
+                .orElse(0.0);
+        return Math.round(povprecje * 10) / 10.0;
+    }
+
+    // Število ocen recepta. V JSON-u se izpiše kot "steviloOcen".
+    public int getSteviloOcen() {
+        return ocene.size();
+    }
+
 }
