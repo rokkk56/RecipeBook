@@ -2,6 +2,7 @@ import React, {useEffect,useState} from 'react';
 import './App.css';
 import receptService from "./services/receptService"
 import TedenskiJedilnik from "./components/TedenskiJedilnik";
+import OcenaZvezdice from "./components/OcenaZvezdice";
 
 function App() {
   const [recepti,setRecepti] = useState([]);
@@ -264,6 +265,7 @@ function App() {
                 <p><strong>Sestavine:</strong> {recept.sestavine}</p>
                 <span>{recept.casPriprave} minut</span><br></br>
                 <p><strong>Kategorija:</strong> {recept.kategorija}</p>
+                <OcenaZvezdice recept={recept} onSpremembaOcene={naloziRecepte} />
                 <button type="button" onClick={() => izbrisiRecept(recept.id)}>Izbriši</button>
                 <button type="button" onClick={() => urediRecept(recept)}>Uredi</button>
               </div>
