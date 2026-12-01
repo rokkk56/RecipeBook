@@ -13,18 +13,20 @@ public class Recept{
     private String opis;
     private String sestavine;
     private Integer casPriprave;
+    private int likes = 0;
     @Enumerated(EnumType.STRING)
     private Kategorija kategorija;
 
     public Recept() {
     }
 
-    public Recept(Integer id, String naziv, String opis, String sestavine, Integer casPriprave) {
+    public Recept(Integer id, String naziv, String opis, String sestavine, Integer casPriprave, Integer likes) {
         this.id = id;
         this.naziv = naziv;
         this.opis = opis;
         this.sestavine = sestavine;
         this.casPriprave = casPriprave;
+        this.likes = likes != null ? likes : 0;
     }
 
     public Recept(Integer id, String naziv, String opis, String sestavine, Integer casPriprave, Kategorija kategorija) {
@@ -76,6 +78,14 @@ public class Recept{
         this.casPriprave = casPriprave;
     }
 
+    public int getLikes() {
+        return likes;
+    }
+
+    public void setLikes(int likes) {
+        this.likes = likes;
+    }
+  
     public Kategorija getKategorija() {
         return kategorija;
     }

@@ -47,6 +47,24 @@ public class ReceptRestEndpoint {
         receptRepository.deleteById(id);
     }
 
+    @PostMapping("/{id}/like")
+    public Recept vseckajRecept(@PathVariable Integer id) {
+        return receptRepository.findById(id).map(recept -> {
+            recept.setLikes(recept.getLikes() + 1);
+            return receptRepository.save(recept);
+        }).orElse(null);
+    }
+
+    @PostMapping("/{id}/unlike")
+    public Recept odstraniVsecek(@PathVariable Integer id) {
+        return receptRepository.findById(id).map(recept -> {
+            if (recept.getLikes() > 0) {
+                recept.setLikes(recept.getLikes() - 1);
+            }
+            return receptRepository.save(recept);
+        }).orElse(null);
+    }
+  
     @GetMapping("/kategorija/{kategorija}")
     public List<Recept> receptiPoKategoriji(@PathVariable Kategorija kategorija) {
         return receptRepository.findByKategorija(kategorija);
