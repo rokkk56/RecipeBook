@@ -5,6 +5,7 @@ import com.example.backend.backend.UporabnikRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -22,5 +23,16 @@ public class AuthRestEndpoint {
 
         Uporabnik shranjen = uporabnikRepository.save(novUporabnik);
         return ResponseEntity.ok(shranjen);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> prijava(@RequestBody Uporabnik prijavaUporabnika) {
+        Optional<Uporabnik> najdenUporabnik = uporabnikRepository.findByUsername(prijavaUporabnika.getUsername());
+
+        if (najdenUporabnik.isPresent() && najdenUporabnik.get().getPassword().equals(prijavaUporabnika.getPassword())) {
+            return ResponseEntity.ok(najdenUporabnik.get());
+        }
+
+        return ResponseEntity.badRequest().body("Napačno uporabniško ime ali geslo.");
     }
 }
