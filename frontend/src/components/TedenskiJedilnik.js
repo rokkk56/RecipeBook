@@ -71,7 +71,7 @@ function TedenskiJedilnik() {
     // Pri izbiri pokažemo samo recepte iz kategorije izbranega obroka (npr. samo zajtrke).
     const izbraniObrok = izbira && OBROKI.find((o) => o.kljuc === izbira.obrok);
     const ponujeniRecepti = izbira
-        ? recepti.filter((r) => r.kategorija === izbraniObrok.naziv)
+        ? recepti.filter((r) => r.kategorija === izbraniObrok.kljuc)
         : [];
 
     return (
