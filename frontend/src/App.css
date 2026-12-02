@@ -128,8 +128,10 @@ body {
 
 /*Katrice receptov*/
 .recept-kartica {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
   padding: 22px;
   background: whitesmoke;
   border: 1px solid #e6e6dd;
@@ -330,6 +332,51 @@ select:focus {
   color: #b00020;
 }
 
+/*Komentarji*/
+.komentarji {
+    width: 100%;
+    margin-top: 20px;
+    padding-top: 10px;
+    border-top: 1px solid #ddd;
+}
+
+.komentar-form {
+    width: 65%;
+    margin: 15px 0;
+}
+
+.komentar-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.komentar-form-spodaj {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.komentar {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 10px 0;
+    background: #fff;
+}
+
+.komentar-glava {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.komentar-napaka {
+    color: red;
+}
 * {
   box-sizing: border-box;
 }

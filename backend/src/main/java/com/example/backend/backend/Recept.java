@@ -1,7 +1,7 @@
 package com.example.backend.backend;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,8 +16,16 @@ public class Recept{
     private String opis;
     private String sestavine;
     private Integer casPriprave;
+    private int likes = 0;
     @Enumerated(EnumType.STRING)
     private Kategorija kategorija;
+    @OneToMany(
+            mappedBy = "recept",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @JsonIgnore
+    private List<Komentar> komentarji = new ArrayList<>();
 
 // Ocene recepta, ob izbrisz recepta se izbriše tudi ocena
     @OneToMany(mappedBy = "recept", cascade = CascadeType.REMOVE, fetch = FetchType.EAGER)
@@ -27,12 +35,13 @@ public class Recept{
     public Recept() {
     }
 
-    public Recept(Integer id, String naziv, String opis, String sestavine, Integer casPriprave) {
+    public Recept(Integer id, String naziv, String opis, String sestavine, Integer casPriprave, Integer likes) {
         this.id = id;
         this.naziv = naziv;
         this.opis = opis;
         this.sestavine = sestavine;
         this.casPriprave = casPriprave;
+        this.likes = likes != null ? likes : 0;
     }
 
     public Recept(Integer id, String naziv, String opis, String sestavine, Integer casPriprave, Kategorija kategorija) {
@@ -84,6 +93,14 @@ public class Recept{
         this.casPriprave = casPriprave;
     }
 
+    public int getLikes() {
+        return likes;
+    }
+
+    public void setLikes(int likes) {
+        this.likes = likes;
+    }
+
     public Kategorija getKategorija() {
         return kategorija;
     }
@@ -98,6 +115,13 @@ public class Recept{
         this.ocene = ocene;
     }
 
+    public List<Komentar> getKomentarji() {
+        return komentarji;
+    }
+
+    public void setKomentarji(List<Komentar> komentarji) {
+        this.komentarji = komentarji;
+    }
     // Povprečna ocena, zaokrožena na eno decimalko (0.0, če recept še nima ocen).
     // Zaradi imena "get..." se v JSON-u recepta izpiše kot "povprecnaOcena".
     public double getPovprecnaOcena() {
@@ -112,5 +136,6 @@ public class Recept{
     public int getSteviloOcen() {
         return ocene.size();
     }
+
 
 }
