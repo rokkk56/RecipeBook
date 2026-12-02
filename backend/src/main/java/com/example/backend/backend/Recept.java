@@ -1,5 +1,5 @@
 package com.example.backend.backend;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.ArrayList;
@@ -26,6 +26,11 @@ public class Recept{
     )
     @JsonIgnore
     private List<Komentar> komentarji = new ArrayList<>();
+
+// Ocene recepta, ob izbrisz recepta se izbriše tudi ocena
+    @OneToMany(mappedBy = "recept", cascade = CascadeType.REMOVE, fetch = FetchType.EAGER)
+    @JsonIgnore
+    private List<Ocena> ocene = new ArrayList<>();
 
     public Recept() {
     }
@@ -95,13 +100,19 @@ public class Recept{
     public void setLikes(int likes) {
         this.likes = likes;
     }
-  
+
     public Kategorija getKategorija() {
         return kategorija;
     }
 
     public void setKategorija(Kategorija kategorija) {
         this.kategorija = kategorija;
+    }
+    public List<Ocena> getOcene() {
+        return ocene;
+    }
+    public void setOcene(List<Ocena> ocene) {
+        this.ocene = ocene;
     }
 
     public List<Komentar> getKomentarji() {
@@ -111,4 +122,20 @@ public class Recept{
     public void setKomentarji(List<Komentar> komentarji) {
         this.komentarji = komentarji;
     }
+    // Povprečna ocena, zaokrožena na eno decimalko (0.0, če recept še nima ocen).
+    // Zaradi imena "get..." se v JSON-u recepta izpiše kot "povprecnaOcena".
+    public double getPovprecnaOcena() {
+        double povprecje = ocene.stream()
+                .mapToInt(Ocena::getVrednost)
+                .average()
+                .orElse(0.0);
+        return Math.round(povprecje * 10) / 10.0;
+    }
+
+    // Število ocen recepta. V JSON-u se izpiše kot "steviloOcen".
+    public int getSteviloOcen() {
+        return ocene.size();
+    }
+
+
 }

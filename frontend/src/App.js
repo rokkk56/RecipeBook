@@ -2,6 +2,7 @@ import React, {useEffect,useState} from 'react';
 import './App.css';
 import receptService from "./services/receptService"
 import TedenskiJedilnik from "./components/TedenskiJedilnik";
+import OcenaZvezdice from "./components/OcenaZvezdice";
 import Komentarji from "./components/Komentarji";
 
 function App() {
@@ -118,8 +119,8 @@ function App() {
     setSporocilo("");
     const jeVseckan = vseckaniIds.has(id);
 
-    const akcija = jeVseckan 
-      ? receptService.odstraniVsecek(id) 
+    const akcija = jeVseckan
+      ? receptService.odstraniVsecek(id)
       : receptService.vseckajRecept(id);
 
     akcija
@@ -128,7 +129,7 @@ function App() {
         const posodobljenRecept = response.data;
 
         // Posodobimo samo tisti recept v obstoječem seznamu, ne da bi rušili vrstni red
-        setRecepti(prevRecepti => 
+        setRecepti(prevRecepti =>
           prevRecepti.map(r => r.id === id ? posodobljenRecept : r)
         );
 
@@ -306,11 +307,11 @@ function App() {
                   <p><strong>Sestavine:</strong> {recept.sestavine}</p>
                   <p><strong>Kategorija:</strong> {recept.kategorija}</p>
                   <span>{recept.casPriprave} minut | Všečki: {recept.likes || 0}</span><br></br>
-                  
-                  <button 
-                    type="button" 
+
+                  <button
+                    type="button"
                     onClick={() => preklopiVsecek(recept.id)}
-                    style={{ 
+                    style={{
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '6px',
@@ -323,14 +324,14 @@ function App() {
                     }}
                   >
                     {/* SVG ikona srčka */}
-                    <svg 
-                      width="16" 
-                      height="16" 
-                      viewBox="0 0 24 24" 
-                      fill={jeVseckan ? "#ff4d4d" : "none"} 
-                      stroke={jeVseckan ? "#ff4d4d" : "currentColor"} 
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill={jeVseckan ? "#ff4d4d" : "none"}
+                      stroke={jeVseckan ? "#ff4d4d" : "currentColor"}
                       strokeWidth="2"
-                      strokeLinecap="round" 
+                      strokeLinecap="round"
                       strokeLinejoin="round"
                     >
                       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -346,6 +347,20 @@ function App() {
               </article>
             );
           })}
+          {razvrsceniRecepti.map((recept) => (
+            <article className='recept-kartica' key={recept.id}>
+              <div className='recept-info'>
+                <h3>{recept.naziv}</h3>
+                <p>{recept.opis}</p>
+                <p><strong>Sestavine:</strong> {recept.sestavine}</p>
+                <span>{recept.casPriprave} minut</span><br></br>
+                <p><strong>Kategorija:</strong> {recept.kategorija}</p>
+                <OcenaZvezdice recept={recept} onSpremembaOcene={naloziRecepte} />
+                <button type="button" onClick={() => izbrisiRecept(recept.id)}>Izbriši</button>
+                <button type="button" onClick={() => urediRecept(recept)}>Uredi</button>
+              </div>
+            </article>
+          ))}
         </div>
       </main>
         )}
