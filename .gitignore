@@ -10,3 +10,5 @@ backend/target/
 
 # Frontend
 frontend/node_modules/
+
+.DS_Store
