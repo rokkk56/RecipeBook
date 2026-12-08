@@ -377,3 +377,7 @@ Podrobnosti uporabniških zgodb, kriterijev sprejemljivosti in implementacije so
 | `ReceptRestEndpoint.receptiPoKategoriji(kategorija)` | Vrne recepte izbrane kategorije (funkcionalnost iskanja po kategorijah). |
 | `TedenskiJedilnikRestEndpoint.obrokiVTednu(od)` | Vrne vse vnose jedilnika od podanega ponedeljka do nedelje. |
 | `TedenskiJedilnikRestEndpoint.dodajKategorijo(kategorija)` | Shrani izbrani recept za določen dan in kategorijo v jedilnik. |
+
+## 10.Testiranje
+
+Poročilo o unit testiranju zalednega dela aplikacije je na voljo v mapi [testiranje](testiranje/porocilo_testiranja.md).
