@@ -1,5 +1,6 @@
 package com.example.backend.backend;
 
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -8,7 +9,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/komentarji")
-@CrossOrigin
+@CrossOrigin(origins = "http://localhost:3000", allowCredentials = "true")
 public class KomentarRestEndpoint {
 
     private final KomentarRepository komentarRepository;
@@ -37,7 +38,8 @@ public class KomentarRestEndpoint {
     @PostMapping("/{receptId}")
     public ResponseEntity<?> dodajKomentar(
             @PathVariable Integer receptId,
-            @RequestBody Komentar novKomentar) {
+            @RequestBody Komentar novKomentar,
+            HttpSession seja) {
 
         if (!receptRepository.existsById(receptId)) {
             return ResponseEntity.notFound().build();
@@ -54,11 +56,18 @@ public class KomentarRestEndpoint {
             return ResponseEntity.badRequest().body("Komentar lahko vsebuje največ 1000 znakov.");
         }
 
+        String username = (String) seja.getAttribute("username");
+
+        if (username == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("Za komentiranje se morate prijaviti.");
+        }
+
         Recept recept = receptRepository.findById(receptId).orElseThrow();
 
         novKomentar.setId(null);
         novKomentar.setBesedilo(besedilo);
-        novKomentar.setAvtor("Uporabnik");
+        novKomentar.setAvtor(username);
         novKomentar.setRecept(recept);
 
         Komentar shranjenKomentar = komentarRepository.save(novKomentar);

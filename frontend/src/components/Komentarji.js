@@ -1,25 +1,24 @@
-
-import React, { useEffect, useState } from "react";
+import React, { useCallback,useEffect, useState } from "react";
 import komentarService from "../services/komentarService";
 
-function Komentarji({ receptId }) {
+function Komentarji({ receptId, prijavljenUporabnik }) {
     const [komentarji, setKomentarji] = useState([]);
     const [besedilo, setBesedilo] = useState("");
     const [napaka, setNapaka] = useState("");
     const [nalaganje, setNalaganje] = useState(false);
 
-    const pridobiKomentarje = async () => {
-        try {
-            const odgovor = await komentarService.pridobiKomentarje(receptId);
-            setKomentarji(odgovor.data);
-        } catch (error) {
-            setNapaka("Komentarjev ni bilo mogoče naložiti.");
-        }
-    };
+    const pridobiKomentarje = useCallback(async () => {
+    try {
+        const odgovor = await komentarService.pridobiKomentarje(receptId);
+        setKomentarji(odgovor.data);
+    } catch (error) {
+        setNapaka("Komentarjev ni bilo mogoče naložiti.");
+    }
+}, [receptId]);
 
     useEffect(() => {
         pridobiKomentarje();
-    }, [receptId]);
+    }, [pridobiKomentarje]);
 
     const oddajKomentar = async (e) => {
         e.preventDefault();
@@ -59,23 +58,27 @@ function Komentarji({ receptId }) {
         <div className="komentarji">
             <h3>Komentarji</h3>
 
-            <form className="komentar-form" onSubmit={oddajKomentar}>
-                <textarea
-                    value={besedilo}
-                    onChange={(e) => setBesedilo(e.target.value)}
-                    placeholder="Napiši komentar..."
-                    maxLength={1000}
-                    rows={3}
-                />
+            {prijavljenUporabnik ? (
+                <form className="komentar-form" onSubmit={oddajKomentar}>
+                    <textarea
+                        value={besedilo}
+                        onChange={(e) => setBesedilo(e.target.value)}
+                        placeholder="Napiši komentar..."
+                        maxLength={1000}
+                        rows={3}
+                    />
 
-                <div className="komentar-form-spodaj">
-                    <small>{besedilo.length}/1000</small>
+                    <div className="komentar-form-spodaj">
+                        <small>{besedilo.length}/1000</small>
 
-                    <button type="submit" disabled={nalaganje}>
-                        {nalaganje ? "Objavljanje..." : "Objavi komentar"}
-                    </button>
-                </div>
-            </form>
+                        <button type="submit" disabled={nalaganje}>
+                            {nalaganje ? "Objavljanje..." : "Objavi komentar"}
+                        </button>
+                    </div>
+                </form>
+            ) : (
+                <p>Za objavo komentarja se morate prijaviti.</p>
+            )}
 
             {napaka && <p className="komentar-napaka">{napaka}</p>}
 

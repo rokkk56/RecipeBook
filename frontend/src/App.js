@@ -6,6 +6,7 @@ import Register from "./components/Register";
 import Login from "./components/Login";
 import OcenaZvezdice from "./components/OcenaZvezdice";
 import Komentarji from "./components/Komentarji";
+import authService from "./services/authService";
 
 function App() {
   const [recepti,setRecepti] = useState([]);
@@ -172,11 +173,17 @@ function App() {
     return shranjen ? JSON.parse(shranjen) : null;
   });
 
-  const odjava = () => {
+  const odjava = async () => {
+  try {
+    await authService.odjava();
+  } catch (error) {
+    console.error("Napaka pri odjavi:", error);
+  } finally {
     localStorage.removeItem('uporabnik');
     setTrenutniUporabnik(null);
     setStran("recepti");
-  };
+  }
+};
 
   return (
 
@@ -386,7 +393,10 @@ function App() {
                   <button type="button" onClick={() => urediRecept(recept)}>Uredi</button>
                 </div>
 
-                <Komentarji receptId={recept.id} />
+                <Komentarji
+                  receptId={recept.id}
+                  prijavljenUporabnik={trenutniUporabnik}
+                />
               </article>
             );
           })}
