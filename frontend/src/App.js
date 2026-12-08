@@ -2,6 +2,8 @@ import React, {useEffect,useState} from 'react';
 import './App.css';
 import receptService from "./services/receptService"
 import TedenskiJedilnik from "./components/TedenskiJedilnik";
+import Register from "./components/Register";
+import Login from "./components/Login";
 import OcenaZvezdice from "./components/OcenaZvezdice";
 import Komentarji from "./components/Komentarji";
 
@@ -165,20 +167,61 @@ function App() {
   return 0;
   });
 
+  const [trenutniUporabnik, setTrenutniUporabnik] = useState(() => {
+    const shranjen = localStorage.getItem('uporabnik');
+    return shranjen ? JSON.parse(shranjen) : null;
+  });
+
+  const odjava = () => {
+    localStorage.removeItem('uporabnik');
+    setTrenutniUporabnik(null);
+    setStran("recepti");
+  };
+
   return (
 
     <div className="App">
-      <header className="App-header">
-        <h1>RecepieBook</h1>
-        <p>Shrani in pripravi svoje najljubše jedi</p>
-        <nav className="zavihki">
-          <button type="button" onClick={() => setStran("recepti")}>Recepti</button>
-          <button type="button" onClick={() => setStran("jedilnik")}>Tedenski jedilnik</button>
-        </nav>
+      <header className="App-header" style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: '15px', padding: '25px' }}>
+        <div></div>
+
+        <div className="header-sredina" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+          <h1>RecepieBook</h1>
+          <p>Shrani in pripravi svoje najljubše jedi</p>
+          <nav className="zavihki" style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+            <button type="button" onClick={() => setStran("recepti")}>Recepti</button>
+            <button type="button" onClick={() => setStran("jedilnik")}>Tedenski jedilnik</button>
+          </nav>
+        </div>
+
+        <div className="registracija-gumb" style={{ justifySelf: 'end', display: 'flex', gap: '10px', alignItems: 'center', }}>
+          {trenutniUporabnik ? (
+            <>
+              <button type="button" onClick={odjava} className="dodaj-gumb" style={{ background: '#b00020', color: 'white' }}>
+                Odjava
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" onClick={() => setStran("prijava")} className="dodaj-gumb" style={{ background: '#ffffff', color: 'black' }}>
+                Prijava
+              </button>
+              <button type="button" onClick={() => setStran("registracija")} className="dodaj-gumb" style={{ background: '#ffffff', color: 'black' }}>
+                Registracija
+              </button>
+            </>
+          )}
+        </div>
       </header>
 
       {stran === "jedilnik" ? (
           <TedenskiJedilnik />
+      ) : stran === "registracija" ? (
+          <Register />
+      ) : stran === "prijava" ? (
+          <Login onLoginSuccess={(uporabnik) => {
+            setTrenutniUporabnik(uporabnik);
+            setStran("recepti");
+          }} />
       ) : (
 
       <main className='main'>
