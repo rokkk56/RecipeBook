@@ -103,3 +103,57 @@ Testi so se zaključili brez napak. Med testiranjem ni bilo odkritih napak v pre
 ### 5. Zaključek
 
 Z unit testi sem preverila ključne scenarije funkcionalnosti ocenjevanja receptov. Testiranje je potrdilo, da sistem sprejme samo ocene od 1 do 5, zavrne neveljavne in manjkajoče vrednosti, ob neveljavni spremembi ohrani obstoječo oceno ter pravilno izračuna in zaokroži povprečno oceno recepta.
+
+---
+
+## Testi za registracijo in prijavo
+**Odgovorni član** : Anej Filip
+
+### 1. Namen testiranja
+
+V okviru projekta RecipeBook sem izvedel unit testiranje zalednega dela aplikacije. Osredotočil sem se na funkcionalnosti registracije in prijave uporabnikov.
+
+Namen testiranja je bil preveriti pravilno delovanje obeh končnih točk (`/api/auth/register` in `/api/auth/login`), ustrezno shranjevanje in vračanje podatkov ter obravnavo podvojenih uporabniških imen in neveljavnih prijavnih podatkov.
+
+Za izdelavo testov sem uporabil JUnit 5 in Mockito.
+
+### 2. Opis izvedenih testov
+
+Za testiranje razreda `AuthRestEndpoint` sem v `AuthRestEndpointTest` pripravil štiri testne metode (s skupno petimi izvedbami zaradi parametriziranega negativnega scenarija prijave).
+
+| Test | Opis |
+|---|---|
+| `registracija_uspesna_koUporabniskoImeNeObstaja` | Preveri, ali ob prostem uporabniškem imenu sistem shrani novega uporabnika in vrne status 200 OK. |
+| `registracija_napaka_koUporabniskoImeZeObstaja` | Preveri, ali sistem ob že zasedenem uporabniškem imenu vrne napako 400 Bad Request in ne shrani novega zapisa. |
+| `prijava_uspesna_obPravilnihPodatkih` | Preveri, ali sistem ob pravilnem uporabniškem imenu in geslu vrne status 200 OK, podatke uporabnika (`UporabnikOdgovor`) in nastavi sejo. |
+| `prijava_napaka_obNapacnemGesluAliNeobstoječemUporabniku` | Preveri, ali sistem vrne napako 400 Bad Request ob napačnem geslu za obstoječega uporabnika ali ob neobstoječem uporabniškem imenu. |
+
+Testi pokrivajo pozitivne in negativne scenarije. Poleg HTTP statusnih kod preverjajo tudi vrnjene objekte, klice repozitorija in stanje strežniške seje (`HttpSession`).
+
+### 3. Uporabljene anotacije
+
+Pri pisanju testov sem uporabil naslednje anotacije:
+
+- `@Test`: označuje posamezno testno metodo.
+- `@ParameterizedTest`: omogoča večkratno izvedbo istega testa z različnimi nabori vhodnih podatkov.
+- `@CsvSource`: podaja vhodne vrednosti za parametrizirani test.
+- `@DisplayName`: določa berljiv opis posameznega testa.
+- `@ExtendWith(MockitoExtension.class)`: omogoča uporabo Mockito v testih JUnit 5.
+- `@Mock`: ustvari lažni objekt za simulacijo repozitorija (`UporabnikRepository`).
+- `@InjectMocks`: vstavi lažne odvisnosti v testirani razred (`AuthRestEndpoint`).
+
+### 4. Rezultati testiranja
+
+Vsi testi v `AuthRestEndpointTest` so se izvedli uspešno.
+
+| Rezultat | Število |
+|---|---:|
+| Skupno število testnih metod | 4 |
+| Uspešni testi | 4 |
+| Neuspešni testi | 0 |
+
+Testi so se zaključili brez napak. Pri prilagajanju testov po združitvi sprememb na `main` je bilo treba klice metode `prijava` uskladiti z novim podpisom, ki vključuje `HttpSession`, in preverjanje odziva prilagoditi objektu `UporabnikOdgovor`.
+
+### 5. Zaključek
+
+Z unit testi sem preveril ključne pozitivne in negativne scenarije registracije ter prijave uporabnikov. Testiranje je potrdilo, da sistem pravilno registrira nove uporabnike, preprečuje podvojena uporabniška imena, ob uspešni prijavi ustrezno vrne podatke uporabnika ter zavrača nepravilne prijavne podatke.
