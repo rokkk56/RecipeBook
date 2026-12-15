@@ -58,3 +58,30 @@ export function preveriObrazecRecepta({
 
   return napake;
 }
+
+/**
+ * Pripravi besedilo hranilnih vrednosti za kartico recepta (npr. "450 kcal · 30 g beljakovin").
+ */
+export function oblikujHranilneVrednostiKartice(recept) {
+  const deli = [];
+
+  if (
+    recept?.kalorije !== null &&
+    recept?.kalorije !== undefined &&
+    recept?.kalorije !== "" &&
+    Number.isFinite(Number(recept.kalorije))
+  ) {
+    deli.push(`${Number(recept.kalorije)} kcal`);
+  }
+
+  if (
+    recept?.beljakovine !== null &&
+    recept?.beljakovine !== undefined &&
+    recept?.beljakovine !== "" &&
+    Number.isFinite(Number(recept.beljakovine))
+  ) {
+    deli.push(`${Number(recept.beljakovine)} g beljakovin`);
+  }
+
+  return deli.length > 0 ? deli.join(" · ") : "Hranilne vrednosti niso podane";
+}

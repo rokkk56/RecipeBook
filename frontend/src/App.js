@@ -7,7 +7,10 @@ import Login from "./components/Login";
 import OcenaZvezdice from "./components/OcenaZvezdice";
 import Komentarji from "./components/Komentarji";
 import authService from "./services/authService";
-import { preveriObrazecRecepta } from "./utils/hranilneVrednosti";
+import {
+  oblikujHranilneVrednostiKartice,
+  preveriObrazecRecepta,
+} from "./utils/hranilneVrednosti";
 
 function App() {
   const [recepti,setRecepti] = useState([]);
@@ -494,6 +497,9 @@ function App() {
         <div className='recept-list'>
           {razvrsceniRecepti.map((recept) => {
             const jeVseckan = vseckaniIds.has(recept.id);
+            const imaHranilneVrednosti =
+              (recept.kalorije !== null && recept.kalorije !== undefined) ||
+              (recept.beljakovine !== null && recept.beljakovine !== undefined);
 
             return (
               <article className='recept-kartica' key={recept.id}>
@@ -502,7 +508,19 @@ function App() {
                   <p>{recept.opis}</p>
                   <p><strong>Sestavine:</strong> {recept.sestavine}</p>
                   <p><strong>Kategorija:</strong> {recept.kategorija}</p>
+                  <p
+                    className={
+                      imaHranilneVrednosti
+                        ? "hranilne-vrednosti-kartica"
+                        : "hranilne-vrednosti-kartica hranilne-vrednosti-prazno"
+                    }
+                  >
+                    <strong>Hranilne vrednosti:</strong>{" "}
+                    {oblikujHranilneVrednostiKartice(recept)}
+                  </p>
                   <span>{recept.casPriprave} minut | Všečki: {recept.likes || 0}</span><br></br>
+
+                  <OcenaZvezdice recept={recept} onSpremembaOcene={naloziRecepte} />
 
                   <button
                     type="button"
@@ -546,20 +564,6 @@ function App() {
               </article>
             );
           })}
-          {razvrsceniRecepti.map((recept) => (
-            <article className='recept-kartica' key={recept.id}>
-              <div className='recept-info'>
-                <h3>{recept.naziv}</h3>
-                <p>{recept.opis}</p>
-                <p><strong>Sestavine:</strong> {recept.sestavine}</p>
-                <span>{recept.casPriprave} minut</span><br></br>
-                <p><strong>Kategorija:</strong> {recept.kategorija}</p>
-                <OcenaZvezdice recept={recept} onSpremembaOcene={naloziRecepte} />
-                <button type="button" onClick={() => izbrisiRecept(recept.id)}>Izbriši</button>
-                <button type="button" onClick={() => urediRecept(recept)}>Uredi</button>
-              </div>
-            </article>
-          ))}
         </div>
       </main>
         )}

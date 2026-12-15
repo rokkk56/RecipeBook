@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import App from "./App";
 import receptService from "./services/receptService";
 import komentarService from "./services/komentarService";
@@ -160,5 +160,24 @@ describe("TASK-9.4 Vnos hranilnih vrednosti v obrazcu recepta", () => {
         beljakovine: 30,
       });
     });
+  });
+});
+
+describe("TASK-9.5 Prikaz hranilnih vrednosti na kartici recepta", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    receptService.pridobiVseRecepte.mockResolvedValue({ data: zacetniRecepti });
+    komentarService.pridobiKomentarje.mockResolvedValue({ data: [] });
+  });
+
+  test("prikaže hranilne vrednosti na kartici ter sporočilo za recept brez podatkov", async () => {
+    render(<App />);
+    await screen.findByText("Testni recept");
+
+    const kartice = screen.getAllByRole("article");
+    expect(kartice).toHaveLength(2);
+
+    expect(within(kartice[0]).getByText(/450 kcal · 30 g beljakovin/)).toBeInTheDocument();
+    expect(within(kartice[1]).getByText(/Hranilne vrednosti niso podane/)).toBeInTheDocument();
   });
 });

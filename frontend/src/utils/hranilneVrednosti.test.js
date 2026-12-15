@@ -1,4 +1,7 @@
-import { preveriObrazecRecepta } from "./hranilneVrednosti";
+import {
+  oblikujHranilneVrednostiKartice,
+  preveriObrazecRecepta,
+} from "./hranilneVrednosti";
 
 describe("preveriObrazecRecepta", () => {
   const veljavenVnos = {
@@ -69,5 +72,26 @@ describe("preveriObrazecRecepta", () => {
         kalorije: "450.5",
       }).kalorije
     ).toBe("Kalorije morajo biti celo število med 0 in 5000.");
+  });
+});
+
+describe("oblikujHranilneVrednostiKartice", () => {
+  test("prikaže kalorije in beljakovine v obliki '450 kcal · 30 g beljakovin'", () => {
+    expect(oblikujHranilneVrednostiKartice({ kalorije: 450, beljakovine: 30 })).toBe(
+      "450 kcal · 30 g beljakovin"
+    );
+    expect(oblikujHranilneVrednostiKartice({ kalorije: 0, beljakovine: 0 })).toBe(
+      "0 kcal · 0 g beljakovin"
+    );
+  });
+
+  test("prikaže posamezno vrednost, če druga manjka, in sporočilo, če ni nobene", () => {
+    expect(oblikujHranilneVrednostiKartice({ kalorije: 380, beljakovine: null })).toBe("380 kcal");
+    expect(oblikujHranilneVrednostiKartice({ kalorije: null, beljakovine: 25 })).toBe(
+      "25 g beljakovin"
+    );
+    expect(oblikujHranilneVrednostiKartice({ kalorije: null, beljakovine: null })).toBe(
+      "Hranilne vrednosti niso podane"
+    );
   });
 });

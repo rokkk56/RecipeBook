@@ -834,3 +834,26 @@ select:focus {
     grid-template-columns: 1fr;
   }
 }
+
+/* Prikaz hranilnih vrednosti na kartici recepta */
+.recept-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.recept-info .hranilne-vrednosti-kartica {
+  display: inline-block;
+  margin: 4px 0 12px;
+  padding: 6px 10px;
+  border: 1px solid #dfd2c4;
+  border-radius: 8px;
+  background-color: #fffaf3;
+  color: #244d38;
+  font-size: 0.92rem;
+}
+
+.recept-info .hranilne-vrednosti-prazno {
+  color: #68736b;
+  font-style: italic;
+}
