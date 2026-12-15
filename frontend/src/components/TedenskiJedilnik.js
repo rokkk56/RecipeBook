@@ -25,12 +25,24 @@ const danes = new Date();
 danes.setHours(0, 0, 0, 0);
 const TA_PONEDELJEK = dodajDni(danes, -((danes.getDay() + 6) % 7));
 
+// Ključ, pod katerim je dnevni cilj shranjen v brskalniku.
+const KLJUC_CILJA = "recipebook-dnevni-cilj";
+
+// Prebere shranjen dnevni cilj iz brskalnika (null, če cilja ni).
+const preberiCilj = () => {
+    const shranjen = Number(localStorage.getItem(KLJUC_CILJA));
+    return shranjen > 0 ? shranjen : null;
+};
+
 function TedenskiJedilnik() {
     const [ponedeljek, setPonedeljek] = useState(TA_PONEDELJEK);
     const [obroki, setObroki] = useState([]);
     const [recepti, setRecepti] = useState([]);
     const [izbira, setIzbira] = useState(null); // { datum, obrok } pri kliku na +
     const [napaka, setNapaka] = useState("");
+    const [cilj, setCilj] = useState(preberiCilj); // shranjen dnevni cilj (kcal) ali null
+    const [vnosCilja, setVnosCilja] = useState(cilj ? String(cilj) : ""); // besedilo v polju
+    const [napakaCilja, setNapakaCilja] = useState("");
 
     // Recepte naložimo enkrat.
     useEffect(() => {
@@ -107,6 +119,18 @@ function TedenskiJedilnik() {
             .catch(() => setNapaka("Obroka ni bilo mogoče odstraniti."));
     };
 
+    // Shrani dnevni cilj, če je pozitivno število; sicer ga ne shrani in izpiše napako.
+    const shraniCilj = () => {
+        const stevilo = Number(vnosCilja);
+        if (!Number.isFinite(stevilo) || stevilo <= 0) {
+            setNapakaCilja("Dnevni cilj mora biti pozitivno število kalorij.");
+            return;
+        }
+        localStorage.setItem(KLJUC_CILJA, String(stevilo));
+        setCilj(stevilo);
+        setNapakaCilja("");
+    };
+
     // Pri izbiri pokažemo samo recepte iz kategorije izbranega obroka (npr. samo zajtrke).
     const izbraniObrok = izbira && OBROKI.find((o) => o.kljuc === izbira.obrok);
     const ponujeniRecepti = izbira
@@ -116,6 +140,24 @@ function TedenskiJedilnik() {
     return (
         <main className="main">
             <h2>Tedenski jedilnik</h2>
+
+            <div className="jedilnik-cilj">
+                <label htmlFor="dnevni-cilj">Dnevni cilj (kcal)</label>
+                <input
+                    id="dnevni-cilj"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="npr. 2000"
+                    value={vnosCilja}
+                    onChange={(e) => setVnosCilja(e.target.value)}
+                />
+                <button type="button" onClick={shraniCilj}>Shrani cilj</button>
+                {napakaCilja ? (
+                    <span className="jedilnik-napaka">{napakaCilja}</span>
+                ) : (
+                    cilj && <span>Trenutni cilj: {cilj} kcal</span>
+                )}
+            </div>
 
             <div className="jedilnik-navigacija">
                 <button type="button" onClick={() => { setPonedeljek(dodajDni(ponedeljek, -7)); setIzbira(null); }}>
@@ -138,6 +180,7 @@ function TedenskiJedilnik() {
                     {DNEVI.map((imeDneva, i) => {
                         const datum = vBesedilo(dodajDni(ponedeljek, i));
                         const vsota = dnevnaVsota(datum);
+                        const presezeno = cilj !== null && vsota.kalorije > cilj;
                         return (
                             <div className="jedilnik-dan" key={datum}>
                                 <h4>{imeDneva}<br /><small>{dodajDni(ponedeljek, i).toLocaleDateString("sl-SI")}</small></h4>
@@ -172,11 +215,17 @@ function TedenskiJedilnik() {
                                         </div>
                                     );
                                 })}
-                                <div className="jedilnik-vsota">
-                                    <span><strong>Skupaj:</strong> {vsota.kalorije} kcal</span>
+                                <div className={presezeno ? "jedilnik-vsota presezeno" : "jedilnik-vsota"}>
+
+                                <span><strong>Skupaj:</strong> {vsota.kalorije} kcal</span>
                                     <span>{vsota.beljakovine} g beljakovin</span>
                                     {vsota.manjkaPodatek && (
                                         <small>* nekateri recepti nimajo podatkov</small>
+                                    )}
+                                    {presezeno && (
+                                        <span className="jedilnik-opozorilo">
+                                            Presežen dnevni cilj za {vsota.kalorije - cilj} kcal.
+                                        </span>
                                     )}
                                 </div>
                             </div>
