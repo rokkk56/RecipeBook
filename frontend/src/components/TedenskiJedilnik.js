@@ -51,11 +51,10 @@ function TedenskiJedilnik() {
     const pretekliTeden = ponedeljek < TA_PONEDELJEK;
     const naslednjiTeden = ponedeljek > TA_PONEDELJEK;
 
-    const imeRecepta = (datum, obrok) => {
+    const najdiRecept = (datum, obrok) => {
         const vnos = obroki.find((o) => o.datum === datum && o.obrok === obrok);
         if (!vnos) return null;
-        const recept = recepti.find((r) => r.id === vnos.receptId);
-        return recept ? recept.naziv : "—";
+        return recepti.find((r) => r.id === vnos.receptId)|| { naziv: "_"};
     };
 
     const shraniRecept = (recept) => {
@@ -103,11 +102,18 @@ function TedenskiJedilnik() {
                                 <h4>{imeDneva}<br /><small>{dodajDni(ponedeljek, i).toLocaleDateString("sl-SI")}</small></h4>
 
                                 {OBROKI.map((obrok) => {
-                                    const recept = imeRecepta(datum, obrok.kljuc);
+                                    const recept = najdiRecept(datum, obrok.kljuc);
                                     return (
                                         <div className="jedilnik-obrok" key={obrok.kljuc}>
                                             <span className="jedilnik-obrok-naziv">{obrok.naziv}</span>
-                                            {recept && <span>{recept}</span>}
+                                            {recept && (
+                                                <span>
+                                                    {recept.naziv}
+                                                    {recept.kalorije != null && (
+                                                        <span className="jedilnik-kalorije"> · {recept.kalorije} kcal</span>
+                                                    )}
+                                                </span>
+                                            )}
                                             {!recept && !pretekliTeden && (
                                                 <button type="button" onClick={() => setIzbira({ datum, obrok: obrok.kljuc })}>+</button>
                                             )}
@@ -126,10 +132,10 @@ function TedenskiJedilnik() {
                     {ponujeniRecepti.length === 0 && <p>V kategoriji {izbraniObrok.naziv} še ni receptov.</p>}
                     {ponujeniRecepti.map((recept) => (
                         <button type="button" key={recept.id} onClick={() => shraniRecept(recept)}>
-                            {recept.naziv}
+                            {recept.naziv}{recept.kalorije != null && ` (${recept.kalorije} kcal)`}
                         </button>
                     ))}
-                    <button type="button" onClick={() => setIzbira(null)}>Prekliči</button>
+                    <button type="button" className="jedilnik-preklici" onClick={() => setIzbira(null)}>Prekliči</button>
                 </div>
             )}
         </main>

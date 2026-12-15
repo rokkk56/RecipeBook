@@ -195,8 +195,8 @@ function App() {
           <h1>RecepieBook</h1>
           <p>Shrani in pripravi svoje najljubše jedi</p>
           <nav className="zavihki" style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
-            <button type="button" onClick={() => setStran("recepti")}>Recepti</button>
-            <button type="button" onClick={() => setStran("jedilnik")}>Tedenski jedilnik</button>
+            <button type="button" className={stran === "recepti" ? "aktiven" : ""} onClick={() => setStran("recepti")}>Recepti</button>
+            <button type="button" className={stran === "jedilnik" ? "aktiven" : ""} onClick={() => setStran("jedilnik")}>Tedenski jedilnik</button>
           </nav>
         </div>
 
@@ -388,7 +388,7 @@ function App() {
                     </svg>
                     <span>{jeVseckan ? 'Všečkano' : 'Všečkaj'}</span>
                   </button>
-
+                  <OcenaZvezdice recept={recept} onSpremembaOcene={naloziRecepte} />
                   <button type="button" onClick={() => izbrisiRecept(recept.id)}>Izbriši</button>
                   <button type="button" onClick={() => urediRecept(recept)}>Uredi</button>
                 </div>
@@ -400,20 +400,6 @@ function App() {
               </article>
             );
           })}
-          {razvrsceniRecepti.map((recept) => (
-            <article className='recept-kartica' key={recept.id}>
-              <div className='recept-info'>
-                <h3>{recept.naziv}</h3>
-                <p>{recept.opis}</p>
-                <p><strong>Sestavine:</strong> {recept.sestavine}</p>
-                <span>{recept.casPriprave} minut</span><br></br>
-                <p><strong>Kategorija:</strong> {recept.kategorija}</p>
-                <OcenaZvezdice recept={recept} onSpremembaOcene={naloziRecepte} />
-                <button type="button" onClick={() => izbrisiRecept(recept.id)}>Izbriši</button>
-                <button type="button" onClick={() => urediRecept(recept)}>Uredi</button>
-              </div>
-            </article>
-          ))}
         </div>
       </main>
         )}
