@@ -277,8 +277,8 @@ function App() {
           <h1>RecepieBook</h1>
           <p>Shrani in pripravi svoje najljubše jedi</p>
           <nav className="zavihki" style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
-            <button type="button" onClick={() => setStran("recepti")}>Recepti</button>
-            <button type="button" onClick={() => setStran("jedilnik")}>Tedenski jedilnik</button>
+            <button type="button" className={stran === "recepti" ? "aktiven" : ""} onClick={() => setStran("recepti")}>Recepti</button>
+            <button type="button" className={stran === "jedilnik" ? "aktiven" : ""} onClick={() => setStran("jedilnik")}>Tedenski jedilnik</button>
           </nav>
         </div>
 
@@ -638,7 +638,7 @@ function App() {
                     </svg>
                     <span>{jeVseckan ? 'Všečkano' : 'Všečkaj'}</span>
                   </button>
-
+                  <OcenaZvezdice recept={recept} onSpremembaOcene={naloziRecepte} />
                   <button type="button" onClick={() => izbrisiRecept(recept.id)}>Izbriši</button>
                   <button type="button" onClick={() => urediRecept(recept)}>Uredi</button>
                 </div>

@@ -337,6 +337,11 @@ select:focus {
   color: #b00020;
 }
 
+.jedilnik-kalorije {
+  color: #68736b;
+  font-size: 0.85rem;
+}
+
 /*Komentarji*/
 .komentarji {
     width: 100%;
@@ -646,71 +651,163 @@ select:focus {
   transform: translateY(-2px);
 }
 
-/* Zavihki v glavi */
+/* Zavihki v glavi (Recepti / Tedenski jedilnik) */
 .zavihki {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 10px;
+  margin-top: 16px;
+  gap: 12px;
 }
 
-/* Tedenski jedilnik */
-.jedilnik-navigacija {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.jedilnik-teden {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
-}
-
-.jedilnik-dan {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 8px;
-  background: #fff;
-}
-
-.jedilnik-dan h4 {
-  margin: 0 0 8px;
-  text-align: center;
-}
-
-.jedilnik-obrok {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 6px 0;
-  border-top: 1px solid #eee;
-}
-
-.jedilnik-obrok-naziv {
+.zavihki button {
+  padding: 10px 26px;
+  border: 2px solid #fffaf3;
+  border-radius: 999px;
+  background: transparent;
+  color: #fffaf3;
+  font-size: 1rem;
   font-weight: bold;
-  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
 }
 
-.jedilnik-izbira {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-  padding: 12px;
-  border: 1px solid #ddd;
+.zavihki button:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.zavihki button.aktiven {
+  background: #e59b42;
+  border-color: #e59b42;
+  color: #28332b;
+}
+
+/* Tedenski jedilnik – stolpci se vedno prilegajo širini strani */
+.jedilnik-teden {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+/* Gumb + za dodajanje obroka */
+.jedilnik-obrok button {
+  padding: 6px;
+  border: 1px dashed #315c42;
   border-radius: 8px;
-  background: #fff;
+  background: transparent;
+  color: #315c42;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.jedilnik-obrok button:hover {
+  background: #eef3ee;
+}
+
+/* Izbira recepta za obrok */
+.jedilnik-izbira {
+  gap: 12px;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 .jedilnik-izbira h3 {
-  width: 100%;
-  margin: 0;
+  margin-bottom: 4px;
+  color: #244d38;
 }
 
-.jedilnik-napaka {
+.jedilnik-izbira button {
+  padding: 14px 22px;
+  border: 2px solid #dfd2c4;
+  border-radius: 10px;
+  background: #fffaf3;
+  color: #28332b;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.jedilnik-izbira button:hover {
+  border-color: #315c42;
+  background: #eef3ee;
+}
+
+.jedilnik-preklici {
+  border-color: #b00020;
+  background: transparent;
+  color: #b00020;
+}
+.jedilnik-vsota {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 2px solid #315c42;
+  font-size: 0.85rem;
+}
+
+.jedilnik-vsota small {
+  color: #68736b;
+}
+.jedilnik-obrok-gumbi {
+  display: flex;
+  gap: 6px;
+}
+
+.jedilnik-obrok .jedilnik-obrok-gumbi button {
+  flex: 1;
+  padding: 3px 6px;
+  border: 1px solid #dfd2c4;
+  border-radius: 6px;
+  background: #fffaf3;
+  color: #315c42;
+  font-size: 0.75rem;
+  font-weight: normal;
+  cursor: pointer;
+}
+
+.jedilnik-obrok .jedilnik-obrok-gumbi .jedilnik-odstrani {
+  color: #b00020;
+}
+.jedilnik-cilj {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.jedilnik-cilj label {
+  font-weight: bold;
+  color: #244d38;
+}
+
+.jedilnik-cilj input {
+  width: 120px;
+  padding: 8px 10px;
+  border: 1px solid #dfd2c4;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.jedilnik-cilj button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #315c42;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.jedilnik-vsota.presezeno {
+  color: #b00020;
+  border-top-color: #b00020;
+}
+
+.jedilnik-opozorilo {
+  font-weight: bold;
   color: #b00020;
 }
 
