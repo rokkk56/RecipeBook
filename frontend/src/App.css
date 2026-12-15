@@ -857,3 +857,58 @@ select:focus {
   color: #68736b;
   font-style: italic;
 }
+
+/* Filtri in razvrščanje po hranilnih vrednostih */
+.filtri-vrstica {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 10px 0 22px;
+}
+
+.filter-polje {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.filter-polje label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #244d38;
+}
+
+.filtri-vrstica .iskanje-receptov,
+.filtri-vrstica .filter-stevilo,
+.filtri-vrstica select {
+  margin: 0;
+}
+
+.filter-stevilo {
+  width: 165px;
+  max-width: 100%;
+  padding: 10px;
+  border: 1px solid #c8b69f;
+  border-radius: 8px;
+  font-size: 15px;
+  background-color: #fffaf3;
+  color: #4a3728;
+}
+
+.filter-stevilo:focus {
+  outline: none;
+  border-color: #8b6548;
+}
+
+.ponastavi-filtre {
+  padding: 10px 14px;
+  border: 1px solid #c8b69f;
+  border-radius: 8px;
+  background-color: #f4ece3;
+  color: #4a3728;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}

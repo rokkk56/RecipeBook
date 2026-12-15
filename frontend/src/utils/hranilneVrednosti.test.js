@@ -1,6 +1,8 @@
 import {
+  filtrirajRecepte,
   oblikujHranilneVrednostiKartice,
   preveriObrazecRecepta,
+  razvrstiRecepte,
 } from "./hranilneVrednosti";
 
 describe("preveriObrazecRecepta", () => {
@@ -93,5 +95,27 @@ describe("oblikujHranilneVrednostiKartice", () => {
     expect(oblikujHranilneVrednostiKartice({ kalorije: null, beljakovine: null })).toBe(
       "Hranilne vrednosti niso podane"
     );
+  });
+});
+
+describe("filtrirajRecepte in razvrstiRecepte", () => {
+  const vzorec = [
+    { id: 1, naziv: "Solata", kategorija: "KOSILO", casPriprave: 10, kalorije: 300, beljakovine: 12 },
+    { id: 2, naziv: "Piščanec", kategorija: "KOSILO", casPriprave: 30, kalorije: 700, beljakovine: 45 },
+    { id: 3, naziv: "Tuna skleda", kategorija: "VECERJA", casPriprave: 15, kalorije: 450, beljakovine: 35 },
+    { id: 4, naziv: "Stari recept", kategorija: "ZAJTRK", casPriprave: 20, kalorije: null, beljakovine: null },
+  ];
+
+  test("filtrira po največ kcal in izključi recepte brez kalorij", () => {
+    expect(filtrirajRecepte(vzorec, { maxKalorije: "500" }).map((r) => r.id)).toEqual([1, 3]);
+  });
+
+  test("filtrira po vsaj g beljakovin in izključi recepte brez beljakovin", () => {
+    expect(filtrirajRecepte(vzorec, { minBeljakovine: "30" }).map((r) => r.id)).toEqual([2, 3]);
+  });
+
+  test("razvrsti po kalorijah in beljakovinah ter postavi recepte brez podatkov na konec", () => {
+    expect(razvrstiRecepte(vzorec, "kalorije-narascajoce").map((r) => r.id)).toEqual([1, 3, 2, 4]);
+    expect(razvrstiRecepte(vzorec, "beljakovine-padajoce").map((r) => r.id)).toEqual([2, 3, 1, 4]);
   });
 });

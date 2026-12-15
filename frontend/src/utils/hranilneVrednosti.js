@@ -85,3 +85,85 @@ export function oblikujHranilneVrednostiKartice(recept) {
 
   return deli.length > 0 ? deli.join(" · ") : "Hranilne vrednosti niso podane";
 }
+
+function jeSteviloPodano(vrednost) {
+  return (
+    vrednost !== null &&
+    vrednost !== undefined &&
+    vrednost !== "" &&
+    Number.isFinite(Number(vrednost))
+  );
+}
+
+/**
+ * Filtrira recepte po nazivu, kategoriji ter opcijsko po največ kcal in najmanj g beljakovin.
+ */
+export function filtrirajRecepte(
+  recepti,
+  { iskanje = "", izbranaKategorija = null, maxKalorije = "", minBeljakovine = "" }
+) {
+  const iskanjeMalo = iskanje.toLowerCase();
+  const imaMaxKcal = String(maxKalorije).trim() !== "";
+  const maxKcalStevilo = Number(maxKalorije);
+  const veljavenMaxKcal = imaMaxKcal && Number.isFinite(maxKcalStevilo) && maxKcalStevilo >= 0;
+
+  const imaMinBeljakovin = String(minBeljakovine).trim() !== "";
+  const minBeljakovinStevilo = Number(minBeljakovine);
+  const veljavenMinBeljakovin =
+    imaMinBeljakovin && Number.isFinite(minBeljakovinStevilo) && minBeljakovinStevilo >= 0;
+
+  return recepti.filter((recept) => {
+    const ujemaNaziv = (recept.naziv || "").toLowerCase().includes(iskanjeMalo);
+    const ujemaKategorija = !izbranaKategorija || recept.kategorija === izbranaKategorija;
+
+    let ujemaKcal = true;
+    if (veljavenMaxKcal) {
+      ujemaKcal = jeSteviloPodano(recept.kalorije) && Number(recept.kalorije) <= maxKcalStevilo;
+    }
+
+    let ujemaBeljakovine = true;
+    if (veljavenMinBeljakovin) {
+      ujemaBeljakovine =
+        jeSteviloPodano(recept.beljakovine) && Number(recept.beljakovine) >= minBeljakovinStevilo;
+    }
+
+    return ujemaNaziv && ujemaKategorija && ujemaKcal && ujemaBeljakovine;
+  });
+}
+
+function primerjajStevilskoPolje(a, b, polje, padajoce = false) {
+  const aPodano = jeSteviloPodano(a[polje]);
+  const bPodano = jeSteviloPodano(b[polje]);
+
+  if (!aPodano && !bPodano) return 0;
+  if (!aPodano) return 1;
+  if (!bPodano) return -1;
+
+  const razlika = Number(a[polje]) - Number(b[polje]);
+  return padajoce ? -razlika : razlika;
+}
+
+/**
+ * Razvrsti recepte po času priprave, kalorijah ali beljakovinah.
+ * Recepti brez podatka o merilu za razvrščanje so vedno na koncu seznama.
+ */
+export function razvrstiRecepte(recepti, razvrstitev) {
+  return [...recepti].sort((a, b) => {
+    switch (razvrstitev) {
+      case "najhitrejsi":
+        return primerjajStevilskoPolje(a, b, "casPriprave", false);
+      case "najdaljsi":
+        return primerjajStevilskoPolje(a, b, "casPriprave", true);
+      case "kalorije-narascajoce":
+        return primerjajStevilskoPolje(a, b, "kalorije", false);
+      case "kalorije-padajoce":
+        return primerjajStevilskoPolje(a, b, "kalorije", true);
+      case "beljakovine-padajoce":
+        return primerjajStevilskoPolje(a, b, "beljakovine", true);
+      case "beljakovine-narascajoce":
+        return primerjajStevilskoPolje(a, b, "beljakovine", false);
+      default:
+        return 0;
+    }
+  });
+}

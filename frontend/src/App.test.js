@@ -181,3 +181,91 @@ describe("TASK-9.5 Prikaz hranilnih vrednosti na kartici recepta", () => {
     expect(within(kartice[1]).getByText(/Hranilne vrednosti niso podane/)).toBeInTheDocument();
   });
 });
+
+describe("TASK-9.6 Filtriranje in razvrščanje po hranilnih vrednostih", () => {
+  const receptiZaFilter = [
+    {
+      id: 1,
+      naziv: "Lahka solata",
+      opis: "Solata",
+      sestavine: "Solata",
+      casPriprave: 10,
+      kategorija: "KOSILO",
+      likes: 0,
+      kalorije: 300,
+      beljakovine: 12,
+      povprecnaOcena: 0,
+      steviloOcen: 0,
+    },
+    {
+      id: 2,
+      naziv: "Proteinska skleda",
+      opis: "Skleda",
+      sestavine: "Piščanec",
+      casPriprave: 25,
+      kategorija: "KOSILO",
+      likes: 0,
+      kalorije: 700,
+      beljakovine: 45,
+      povprecnaOcena: 0,
+      steviloOcen: 0,
+    },
+    {
+      id: 3,
+      naziv: "Stari recept",
+      opis: "Brez podatkov",
+      sestavine: "Kruh",
+      casPriprave: 5,
+      kategorija: "ZAJTRK",
+      likes: 0,
+      kalorije: null,
+      beljakovine: null,
+      povprecnaOcena: 0,
+      steviloOcen: 0,
+    },
+  ];
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    receptService.pridobiVseRecepte.mockResolvedValue({ data: receptiZaFilter });
+    komentarService.pridobiKomentarje.mockResolvedValue({ data: [] });
+  });
+
+  test("filtrira po največ kcal, vsaj g beljakovin, prikaže sporočilo ob praznem rezultatu in razvrsti", async () => {
+    render(<App />);
+    await screen.findByText("Lahka solata");
+    await screen.findAllByText("Za objavo komentarja se morate prijaviti.");
+
+    const imenaKartic = () =>
+      screen
+        .getAllByRole("article")
+        .map((a) => within(a).getAllByRole("heading", { level: 3 })[0].textContent);
+
+    fireEvent.change(screen.getByLabelText("Največ kcal"), { target: { value: "500" } });
+    expect(imenaKartic()).toEqual(["Lahka solata"]);
+
+    fireEvent.change(screen.getByLabelText("Največ kcal"), { target: { value: "200" } });
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
+    expect(
+      screen.getByText("Ni receptov, ki bi ustrezali izbranim hranilnim vrednostim.")
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Ponastavi filtre" }));
+    expect(screen.getAllByRole("article")).toHaveLength(3);
+
+    fireEvent.change(screen.getByLabelText("Vsaj g beljakovin"), { target: { value: "30" } });
+    expect(imenaKartic()).toEqual(["Proteinska skleda"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Ponastavi filtre" }));
+
+    fireEvent.change(screen.getByLabelText("Razvrsti"), {
+      target: { value: "kalorije-narascajoce" },
+    });
+    expect(imenaKartic()).toEqual(["Lahka solata", "Proteinska skleda", "Stari recept"]);
+
+    fireEvent.change(screen.getByLabelText("Razvrsti"), {
+      target: { value: "beljakovine-padajoce" },
+    });
+    expect(imenaKartic()).toEqual(["Proteinska skleda", "Lahka solata", "Stari recept"]);
+  });
+});

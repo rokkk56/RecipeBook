@@ -8,13 +8,17 @@ import OcenaZvezdice from "./components/OcenaZvezdice";
 import Komentarji from "./components/Komentarji";
 import authService from "./services/authService";
 import {
+  filtrirajRecepte,
   oblikujHranilneVrednostiKartice,
   preveriObrazecRecepta,
+  razvrstiRecepte,
 } from "./utils/hranilneVrednosti";
 
 function App() {
   const [recepti,setRecepti] = useState([]);
   const [iskanje, setIskanje] = useState("");
+  const [maxKalorije, setMaxKalorije] = useState("");
+  const [minBeljakovine, setMinBeljakovine] = useState("");
   const [razvrstitev, setRazvrstitev] = useState("privzeto");
   const [nalaganje,setNalaganje] = useState(true);
   const [napaka,setNapaka] = useState("");
@@ -217,21 +221,34 @@ function App() {
       });
   };
 
-//naziv
-  const filtriraniRecepti = recepti.filter((recept) =>
-  recept.naziv.toLowerCase().includes(iskanje.toLowerCase()) &&
-  (!izbranaKategorija || recept.kategorija === izbranaKategorija)
-  );
-//razvrščanje
-  const razvrsceniRecepti = [...filtriraniRecepti].sort((a, b) => {
-  if (razvrstitev === "najhitrejsi") {
-    return a.casPriprave - b.casPriprave;
-  }
-  if (razvrstitev === "najdaljsi") {
-    return b.casPriprave - a.casPriprave;
-  }
-  return 0;
+// Filtriranje po nazivu, kategoriji in hranilnih vrednostih
+  const filtriraniRecepti = filtrirajRecepte(recepti, {
+    iskanje,
+    izbranaKategorija,
+    maxKalorije,
+    minBeljakovine,
   });
+
+// Razvrščanje po času priprave, kalorijah ali beljakovinah
+  const razvrsceniRecepti = razvrstiRecepte(filtriraniRecepti, razvrstitev);
+
+  const imaHranilnaFiltra =
+    String(maxKalorije).trim() !== "" || String(minBeljakovine).trim() !== "";
+
+  const aktivniFiltri = Boolean(
+    iskanje ||
+      imaHranilnaFiltra ||
+      izbranaKategorija ||
+      razvrstitev !== "privzeto"
+  );
+
+  const ponastaviFiltre = () => {
+    setIskanje("");
+    setMaxKalorije("");
+    setMinBeljakovine("");
+    setIzbranaKategorija(null);
+    setRazvrstitev("privzeto");
+  };
 
   const [trenutniUporabnik, setTrenutniUporabnik] = useState(() => {
     const shranjen = localStorage.getItem('uporabnik');
@@ -473,26 +490,95 @@ function App() {
 
         {!nalaganje && !napaka &&
          izbranaKategorija &&
+         !iskanje &&
+         !imaHranilnaFiltra &&
          filtriraniRecepti.length === 0 && ( 
          <p>V tej kategoriji trenutno ni receptov.</p>
          )}
 
-        <input
-          type="text"
-          placeholder="Išči recept po nazivu..."
-          value={iskanje}
-          onChange={(e) => setIskanje(e.target.value)}
-          className="iskanje-receptov"
-        />
+        {!nalaganje && !napaka &&
+         recepti.length > 0 &&
+         imaHranilnaFiltra &&
+         filtriraniRecepti.length === 0 && (
+         <p>Ni receptov, ki bi ustrezali izbranim hranilnim vrednostim.</p>
+         )}
 
-        <select
-          value={razvrstitev}
-          onChange={(e) => setRazvrstitev(e.target.value)}
-        >
-        <option value="privzeto">Privzeti vrstni red</option>
-        <option value="najhitrejsi">Najhitrejši najprej</option>
-        <option value="najdaljsi">Najdaljši najprej</option>
-        </select>
+        {!nalaganje && !napaka &&
+         recepti.length > 0 &&
+         !imaHranilnaFiltra &&
+         iskanje &&
+         filtriraniRecepti.length === 0 && (
+         <p>Ni receptov, ki bi ustrezali iskanju.</p>
+         )}
+
+        <div className="filtri-vrstica">
+          <div className="filter-polje">
+            <label htmlFor="iskanje-receptov">Iskanje</label>
+            <input
+              id="iskanje-receptov"
+              type="text"
+              placeholder="Išči recept po nazivu..."
+              value={iskanje}
+              onChange={(e) => setIskanje(e.target.value)}
+              className="iskanje-receptov"
+            />
+          </div>
+
+          <div className="filter-polje">
+            <label htmlFor="filter-max-kalorije">Največ kcal</label>
+            <input
+              id="filter-max-kalorije"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="npr. 500"
+              value={maxKalorije}
+              onChange={(e) => setMaxKalorije(e.target.value)}
+              className="filter-stevilo"
+            />
+          </div>
+
+          <div className="filter-polje">
+            <label htmlFor="filter-min-beljakovine">Vsaj g beljakovin</label>
+            <input
+              id="filter-min-beljakovine"
+              type="number"
+              min="0"
+              step="0.1"
+              placeholder="npr. 20"
+              value={minBeljakovine}
+              onChange={(e) => setMinBeljakovine(e.target.value)}
+              className="filter-stevilo"
+            />
+          </div>
+
+          <div className="filter-polje">
+            <label htmlFor="razvrstitev-receptov">Razvrsti</label>
+            <select
+              id="razvrstitev-receptov"
+              value={razvrstitev}
+              onChange={(e) => setRazvrstitev(e.target.value)}
+            >
+              <option value="privzeto">Privzeti vrstni red</option>
+              <option value="najhitrejsi">Najhitrejši najprej</option>
+              <option value="najdaljsi">Najdaljši najprej</option>
+              <option value="kalorije-narascajoce">Najmanj kalorij</option>
+              <option value="kalorije-padajoce">Največ kalorij</option>
+              <option value="beljakovine-padajoce">Največ beljakovin</option>
+              <option value="beljakovine-narascajoce">Najmanj beljakovin</option>
+            </select>
+          </div>
+
+          {aktivniFiltri && (
+            <button
+              type="button"
+              className="ponastavi-filtre"
+              onClick={ponastaviFiltre}
+            >
+              Ponastavi filtre
+            </button>
+          )}
+        </div>
 
         <div className='recept-list'>
           {razvrsceniRecepti.map((recept) => {
