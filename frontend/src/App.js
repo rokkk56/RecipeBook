@@ -7,6 +7,7 @@ import Login from "./components/Login";
 import OcenaZvezdice from "./components/OcenaZvezdice";
 import Komentarji from "./components/Komentarji";
 import authService from "./services/authService";
+import { preveriObrazecRecepta } from "./utils/hranilneVrednosti";
 
 function App() {
   const [recepti,setRecepti] = useState([]);
@@ -20,6 +21,9 @@ function App() {
   const [opis,setOpis]=useState("");
   const [sestavine,setSestavine]=useState("");
   const [casPriprave,setCasPriprave] = useState("");
+  const [kalorije, setKalorije] = useState("");
+  const [beljakovine, setBeljakovine] = useState("");
+  const [napakeObrazca, setNapakeObrazca] = useState({});
   const [receptZaUrejanje, setReceptZaUrejanje] = useState(null);
   const [kategorija, setKategorija] = useState("ZAJTRK")
   const [izbranaKategorija, setIzbranaKategorija] = useState(null);
@@ -53,50 +57,108 @@ function App() {
     naloziRecepte();
   }, []);
   
+  const pocistiObrazec = () => {
+    setNaziv("");
+    setOpis("");
+    setSestavine("");
+    setCasPriprave("");
+    setKategorija("ZAJTRK");
+    setKalorije("");
+    setBeljakovine("");
+    setNapakeObrazca({});
+    setReceptZaUrejanje(null);
+  };
+
+  const pocistiNapakoPolja = (polje) => {
+    setNapakeObrazca((prej) => {
+      if (!prej[polje]) return prej;
+      const naslednje = { ...prej };
+      delete naslednje[polje];
+      return naslednje;
+    });
+  };
+
   const dodajRecept = (event) => {
     event.preventDefault();
     setSporocilo("");
     setNapaka("");
 
-    const novRecept = {
+    const najdeneNapake = preveriObrazecRecepta({
       naziv,
       opis,
       sestavine,
+      casPriprave,
+      kalorije,
+      beljakovine,
+    });
+
+    if (Object.keys(najdeneNapake).length > 0) {
+      setNapakeObrazca(najdeneNapake);
+      setNapaka("Preverite označena polja v obrazcu.");
+      return;
+    }
+
+    setNapakeObrazca({});
+
+    const novRecept = {
+      naziv: naziv.trim(),
+      opis: opis.trim(),
+      sestavine: sestavine.trim(),
       casPriprave: Number(casPriprave),
       kategorija,
+      kalorije: String(kalorije).trim() === "" ? null : Number(kalorije),
+      beljakovine: String(beljakovine).trim() === "" ? null : Number(beljakovine),
     };
 
-      const zahteva = receptZaUrejanje
+    const jeUrejanje = Boolean(receptZaUrejanje);
+    const zahteva = jeUrejanje
       ? receptService.posodobiRecept(receptZaUrejanje.id, novRecept)
       : receptService.dodajRecept(novRecept);
 
-      zahteva
+    zahteva
       .then(() => {
-        setNaziv("");
-        setOpis("");
-        setSestavine("");
-        setCasPriprave("");
-        setKategorija("ZAJTRK");
+        pocistiObrazec();
         setSporocilo(
-        receptZaUrejanje
-        ? "Recept je bil uspešno posodobljen."
-        : "Recept je bil uspešno dodan."
+          jeUrejanje
+            ? "Recept je bil uspešno posodobljen."
+            : "Recept je bil uspešno dodan."
         );
-        setReceptZaUrejanje(null);
         return naloziRecepte();
       })
       .catch((error) => {
-        setNapaka("Recepta ni bilo mogoče dodati.");
+        const sporociloStreznika =
+          typeof error.response?.data === "string" ? error.response.data : null;
+        setNapaka(
+          sporociloStreznika ||
+            (jeUrejanje
+              ? "Recepta ni bilo mogoče posodobiti."
+              : "Recepta ni bilo mogoče dodati.")
+        );
       });
   };
 
-    const urediRecept = (recept) => {
+  const urediRecept = (recept) => {
     setReceptZaUrejanje(recept);
-    setNaziv(recept.naziv);
-    setOpis(recept.opis);
-    setSestavine(recept.sestavine);
-    setCasPriprave(String(recept.casPriprave));
+    setNaziv(recept.naziv || "");
+    setOpis(recept.opis || "");
+    setSestavine(recept.sestavine || "");
+    setCasPriprave(
+      recept.casPriprave !== null && recept.casPriprave !== undefined
+        ? String(recept.casPriprave)
+        : ""
+    );
     setKategorija(recept.kategorija || "ZAJTRK");
+    setKalorije(
+      recept.kalorije !== null && recept.kalorije !== undefined
+        ? String(recept.kalorije)
+        : ""
+    );
+    setBeljakovine(
+      recept.beljakovine !== null && recept.beljakovine !== undefined
+        ? String(recept.beljakovine)
+        : ""
+    );
+    setNapakeObrazca({});
     setSporocilo("");
     setNapaka("");
   };
@@ -233,33 +295,51 @@ function App() {
 
       <main className='main'>
         
-        <form onSubmit={dodajRecept}>
-          <h3>Dodaj nov recept</h3>
+        <form onSubmit={dodajRecept} noValidate>
+          <h3>{receptZaUrejanje ? "Uredi recept" : "Dodaj nov recept"}</h3>
 
           <label htmlFor="naziv">Naziv recepta</label>
           <input 
             id="naziv"
             type="text"
             value={naziv}
-            onChange={(event) => setNaziv(event.target.value)}
+            onChange={(event) => {
+              setNaziv(event.target.value);
+              pocistiNapakoPolja("naziv");
+            }}
             required
           />
+          {napakeObrazca.naziv && (
+            <span className="polje-napaka" role="alert">{napakeObrazca.naziv}</span>
+          )}
 
           <label htmlFor="opis">Opis</label>
           <textarea 
             id="opis"
             value={opis}
-            onChange={(event) => setOpis(event.target.value)}
+            onChange={(event) => {
+              setOpis(event.target.value);
+              pocistiNapakoPolja("opis");
+            }}
             required
           />
+          {napakeObrazca.opis && (
+            <span className="polje-napaka" role="alert">{napakeObrazca.opis}</span>
+          )}
 
           <label htmlFor="sestavine">Sestavine</label>
           <textarea 
             id="sestavine"
             value={sestavine}
-            onChange={(event) => setSestavine(event.target.value)}
+            onChange={(event) => {
+              setSestavine(event.target.value);
+              pocistiNapakoPolja("sestavine");
+            }}
             required
           />
+          {napakeObrazca.sestavine && (
+            <span className="polje-napaka" role="alert">{napakeObrazca.sestavine}</span>
+          )}
 
           <label htmlFor="casPriprave">Čas priprave</label>
           <input 
@@ -267,9 +347,15 @@ function App() {
             type="number"
             min="1"
             value={casPriprave}
-            onChange={(event) => setCasPriprave(event.target.value)}
+            onChange={(event) => {
+              setCasPriprave(event.target.value);
+              pocistiNapakoPolja("casPriprave");
+            }}
             required
           />
+          {napakeObrazca.casPriprave && (
+            <span className="polje-napaka" role="alert">{napakeObrazca.casPriprave}</span>
+          )}
 
           <label htmlFor="kategorija">Kategorija</label>
             <select
@@ -285,7 +371,67 @@ function App() {
                 ))}
           </select>
 
-          <button type="submit">{receptZaUrejanje ? "Shrani spremembe" : "Dodaj recept"}</button>
+          <fieldset className="hranilne-polja">
+            <legend>Hranilne vrednosti na porcijo (neobvezno)</legend>
+            <div className="hranilne-polja-grid">
+              <div className="hranilno-polje">
+                <label htmlFor="kalorije">Kalorije (kcal)</label>
+                <input
+                  id="kalorije"
+                  type="number"
+                  min="0"
+                  max="5000"
+                  step="1"
+                  placeholder="npr. 450"
+                  value={kalorije}
+                  onChange={(event) => {
+                    setKalorije(event.target.value);
+                    pocistiNapakoPolja("kalorije");
+                  }}
+                />
+                {napakeObrazca.kalorije && (
+                  <span className="polje-napaka" role="alert">{napakeObrazca.kalorije}</span>
+                )}
+              </div>
+
+              <div className="hranilno-polje">
+                <label htmlFor="beljakovine">Beljakovine (g)</label>
+                <input
+                  id="beljakovine"
+                  type="number"
+                  min="0"
+                  max="1000"
+                  step="0.1"
+                  placeholder="npr. 30"
+                  value={beljakovine}
+                  onChange={(event) => {
+                    setBeljakovine(event.target.value);
+                    pocistiNapakoPolja("beljakovine");
+                  }}
+                />
+                {napakeObrazca.beljakovine && (
+                  <span className="polje-napaka" role="alert">{napakeObrazca.beljakovine}</span>
+                )}
+              </div>
+            </div>
+          </fieldset>
+
+          <div className="obrazec-gumbi">
+            <button type="submit">{receptZaUrejanje ? "Shrani spremembe" : "Dodaj recept"}</button>
+            {receptZaUrejanje && (
+              <button
+                type="button"
+                className="preklici-gumb"
+                onClick={() => {
+                  pocistiObrazec();
+                  setNapaka("");
+                  setSporocilo("");
+                }}
+              >
+                Prekliči urejanje
+              </button>
+            )}
+          </div>
         </form>
 
         <h2>Kategorije receptov</h2>

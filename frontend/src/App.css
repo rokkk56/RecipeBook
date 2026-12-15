@@ -784,3 +784,53 @@ select:focus {
   color: #b00020;
   font-size: 14px;
 }
+
+/* Hranilne vrednosti v obrazcu in validacija */
+.hranilne-polja {
+  margin: 8px 0 0;
+  padding: 14px 16px;
+  border: 1px solid #dfd2c4;
+  border-radius: 12px;
+  background-color: #fffaf3;
+}
+
+.hranilne-polja legend {
+  padding: 0 8px;
+  font-weight: 700;
+  color: #244d38;
+}
+
+.hranilne-polja-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.hranilno-polje {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.polje-napaka {
+  color: #b00020;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.obrazec-gumbi {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.main form .preklici-gumb {
+  background-color: #d8c6b5;
+  color: #3f382f;
+}
+
+@media (max-width: 680px) {
+  .hranilne-polja-grid {
+    grid-template-columns: 1fr;
+  }
+}
