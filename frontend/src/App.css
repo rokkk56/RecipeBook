@@ -736,6 +736,39 @@ select:focus {
   background: transparent;
   color: #b00020;
 }
+.jedilnik-vsota {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 2px solid #315c42;
+  font-size: 0.85rem;
+}
+
+.jedilnik-vsota small {
+  color: #68736b;
+}
+.jedilnik-obrok-gumbi {
+  display: flex;
+  gap: 6px;
+}
+
+.jedilnik-obrok .jedilnik-obrok-gumbi button {
+  flex: 1;
+  padding: 3px 6px;
+  border: 1px solid #dfd2c4;
+  border-radius: 6px;
+  background: #fffaf3;
+  color: #315c42;
+  font-size: 0.75rem;
+  font-weight: normal;
+  cursor: pointer;
+}
+
+.jedilnik-obrok .jedilnik-obrok-gumbi .jedilnik-odstrani {
+  color: #b00020;
+}
 /* Ocenjevanje receptov z zvezdicami
    Selektorji imajo predpono .ocena oziroma .recept-info, da jih ne prepiše splošni slog kartice recepta. */
 .ocena {

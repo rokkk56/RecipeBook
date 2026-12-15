@@ -1,7 +1,9 @@
 package com.example.backend.backend;
 
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -28,5 +30,24 @@ public class TedenskiJedilnikRestEndpoint {
     public TedenskiJedilnik dodajObrok(@RequestBody TedenskiJedilnik obrok) {
         obrok.setId(null);
         return tedenskiJedilnikRepository.save(obrok);
+    }
+
+    // PUT /api/jedilnik/5  { "receptId": 7 } -> obroku zamenja recept
+    @PutMapping("/{id}")
+    public TedenskiJedilnik zamenjajRecept(@PathVariable Integer id, @RequestBody TedenskiJedilnik podatki) {
+        TedenskiJedilnik obrok = tedenskiJedilnikRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Obrok ne obstaja."));
+        obrok.setReceptId(podatki.getReceptId());
+        return tedenskiJedilnikRepository.save(obrok);
+    }
+
+    // DELETE /api/jedilnik/5 -> odstrani obrok iz jedilnika
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void odstraniObrok(@PathVariable Integer id) {
+        if (!tedenskiJedilnikRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Obrok ne obstaja.");
+        }
+        tedenskiJedilnikRepository.deleteById(id);
     }
 }
