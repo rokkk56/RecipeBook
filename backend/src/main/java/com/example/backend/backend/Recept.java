@@ -15,6 +15,8 @@ public class Recept{
     private String opis;
     private String sestavine;
     private Integer casPriprave;
+    private Integer kalorije;
+    private Double beljakovine;
     private int likes = 0;
     @Enumerated(EnumType.STRING)
     private Kategorija kategorija;
@@ -90,6 +92,22 @@ public class Recept{
 
     public void setCasPriprave(Integer casPriprave) {
         this.casPriprave = casPriprave;
+    }
+
+    public Integer getKalorije() {
+        return kalorije;
+    }
+
+    public void setKalorije(Integer kalorije) {
+        this.kalorije = kalorije;
+    }
+
+    public Double getBeljakovine() {
+        return beljakovine;
+    }
+
+    public void setBeljakovine(Double beljakovine) {
+        this.beljakovine = beljakovine;
     }
 
     public int getLikes() {
