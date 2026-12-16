@@ -638,7 +638,6 @@ function App() {
                     </svg>
                     <span>{jeVseckan ? 'Všečkano' : 'Všečkaj'}</span>
                   </button>
-                  <OcenaZvezdice recept={recept} onSpremembaOcene={naloziRecepte} />
                   <button type="button" onClick={() => izbrisiRecept(recept.id)}>Izbriši</button>
                   <button type="button" onClick={() => urediRecept(recept)}>Uredi</button>
                 </div>

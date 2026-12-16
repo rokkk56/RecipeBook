@@ -178,6 +178,7 @@ describe("TASK-9.5 Prikaz hranilnih vrednosti na kartici recepta", () => {
     expect(kartice).toHaveLength(2);
 
     expect(within(kartice[0]).getByText(/450 kcal · 30 g beljakovin/)).toBeInTheDocument();
+    expect(within(kartice[0]).getAllByText("Še ni ocen")).toHaveLength(1);
     expect(within(kartice[1]).getByText(/Hranilne vrednosti niso podane/)).toBeInTheDocument();
   });
 });
